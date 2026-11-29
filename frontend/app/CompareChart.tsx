@@ -1,0 +1,13 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {ResponsiveContainer,LineChart,Line,CartesianGrid,XAxis,YAxis,Tooltip,Legend} from 'recharts';
+const API=process.env.NEXT_PUBLIC_API_URL||'http://localhost:8000';
+const colors=['#62d9b5','#78aaff','#f4bc77','#e28fd6','#d4d982'];
+type Stock={ticker:string;currency:string|null;return_pct:number|null;data:{date:string;price:number}[]};
+export default function CompareChart({tickers,initialPeriod}:{tickers:string[];initialPeriod:string}){
+ const [period,setPeriod]=useState(initialPeriod);const [stocks,setStocks]=useState<Stock[]>([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
+ useEffect(()=>{const c=new AbortController();setLoading(true);setError('');fetch(`${API}/stocks/compare?tickers=${encodeURIComponent(tickers.join(','))}&period=${period}`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error('Comparison data unavailable');return r.json();}).then(d=>setStocks(d.stocks)).catch(e=>{if(e.name!=='AbortError')setError(e.message);}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();},[tickers.join(','),period]);
+ const dates=[...new Set(stocks.flatMap(s=>s.data.map(p=>p.date)))].sort();
+ const points=dates.map(date=>{const row:Record<string,string|number>={date};stocks.forEach(s=>{const point=s.data.find(p=>p.date===date);if(point&&s.data[0].price)row[s.ticker]=+(100*(point.price/s.data[0].price-1)).toFixed(2);});return row;});
+ return <div className="stock-chart"><div className="chart-heading"><strong>Stock comparison · % price change</strong><div className="periods">{['1mo','3mo','6mo','1y','5y'].map(p=><button type="button" className={p===period?'active':''} onClick={()=>setPeriod(p)} key={p}>{p}</button>)}</div></div>{loading&&<p>Loading comparison…</p>}{error&&<p className="chart-error">{error}</p>}{stocks.length>0&&<><div className="compare-stats">{stocks.map((s,i)=><span key={s.ticker} style={{color:colors[i]}}>{s.ticker}: {s.return_pct===null?'N/A':`${s.return_pct}%`}</span>)}</div><div className="chart-canvas"><ResponsiveContainer width="100%" height="100%"><LineChart data={points}><CartesianGrid stroke="#2b3b51" strokeDasharray="3 4"/><XAxis dataKey="date" tickFormatter={v=>String(v).slice(5)} minTickGap={25} stroke="#9baac1" fontSize={11}/><YAxis stroke="#9baac1" fontSize={11} tickFormatter={v=>`${v}%`}/><Tooltip contentStyle={{background:'#17253b',border:'1px solid #40516b'}}/><Legend/>{stocks.map((s,i)=><Line key={s.ticker} dataKey={s.ticker} stroke={colors[i]} dot={false} connectNulls strokeWidth={2} isAnimationActive={false}/>)}</LineChart></ResponsiveContainer></div><p className="chart-meta">Based on available closing prices. Excludes dividends and fees.</p></>}</div>;
+}
