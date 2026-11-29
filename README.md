@@ -12,19 +12,19 @@ Explore historical stock prices, visualize trends, compare stocks, review financ
 
 A clean, dark-themed chat interface with quick-start prompts and a conversation sidebar.
 
-![Finance AI Chat Interface](docs/chat-interface.png)
+![Finance AI Chat Interface](docs/Chat-interface.png)
 
 ### Interactive stock chart
 
 View historical closing prices for a ticker and switch between supported periods: `5d`, `1mo`, `3mo`, `6mo`, `1y`, and `5y`.
 
-![AAPL 6-Month Stock Chart](docs/stock-chart.png)
+![AAPL 6-Month Stock Chart](docs/Stock-chart.png)
 
 ### Stock comparison
 
 Compare multiple ticker symbols and review their historical price-return analysis.
 
-![AAPL vs MSFT Stock Comparison](docs/stock-comparison.png)
+![AAPL vs MSFT Stock Comparison](docs/Stock-comparison.png)
 
 ## Features
 
